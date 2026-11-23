@@ -1,9 +1,20 @@
 import { useState, useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { deleteHotel, getHotelsByUser } from "../api/hotels";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from "react-router-dom";
 import HotelCard from "../components/hotel/HotelCard";
+
 import type { Hotel } from "../types";
 
 import ConfirmDialog from "../components/ui/ConfirmDialog";
@@ -34,11 +45,15 @@ export default function DashboardPage() {
   // the hotel waiting for delete confirmation (null = dialog closed)
   const [hotelToDelete, setHotelToDelete] = useState<Hotel | null>(null);
 
+  const [params] = useSearchParams();
+  const q = params.get("q") ?? "";
+
   // fetch only this user's hotels; "enabled" waits until the user exists
   const { data, error, isLoading } = useQuery({
-    queryKey: ["hotels", "mine", userId],
-    queryFn: () => getHotelsByUser(userId),
+    queryKey: ["hotels", "mine", userId, q],
+    queryFn: () => getHotelsByUser(userId, q),
     enabled: !!user,
+    placeholderData: keepPreviousData,
   });
 
   // The Add / Edit pages send a success message through the router state.
@@ -107,7 +122,7 @@ export default function DashboardPage() {
         Error: {error.message}
       </div>
     );
-  if (!data || data.length === 0)
+  if (!data || (data.length === 0 && !q))
     return (
       <>
         {banners}
@@ -147,19 +162,16 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* 1 column on mobile, 2 on tablet, 3 on desktop */}
-      <div className="grid grid-cols-1 gap-6 px-4 sm:grid-cols-2 sm:px-10 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 px-4 mx-auto max-w-[1400px] sm:grid-cols-3 sm:px-10 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
         {data.map((hotel) => (
-          // no bookTo here, so managers don't see the Book Now button
           <HotelCard
             key={hotel.id}
+            id={hotel.id}
             hotelName={hotel.name}
             city={hotel.city}
-            address={hotel.address}
             price={hotel.price}
-            rooms={hotel.rooms}
-            description={hotel.description}
             images={hotel.images}
+            discount={hotel.discount}
             onEdit={(event) => {
               event.stopPropagation();
               navigate(`/dashboard/edit/${hotel.id}`);

@@ -12,8 +12,9 @@ import EditHotelPage from "./pages/EditHotelPage.tsx";
 import BookingRequestsPage from "./pages/BookingRequestspage.tsx";
 import RedirectIfAuthenticated from "./routes/RedirectIfAuthenticated.tsx";
 import UserDashboardPage from "./pages/UserDashboardPage.tsx";
-import BookHotelPage from "./pages/BookHotelPage.tsx";
+
 import MyBookingsPage from "./pages/MyBookingsPage.tsx";
+import HotelDetailsPage from "./pages/HotelDetailsPage.tsx";
 
 // One QueryClient for the whole app. It holds React Query's cache of API data.
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ function App() {
             {/* Pages inside this route get the Header and Footer from Layout */}
             <Route element={<Layout />}>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/hotels/:id" element={<HotelDetailsPage />} />
 
               {/* Manager pages: ProtectedRoutes only lets managers in */}
               <Route element={<ProtectedRoutes allowedRole="manager" />}>
@@ -45,10 +47,7 @@ function App() {
               <Route element={<ProtectedRoutes allowedRole="traveler" />}>
                 <Route path="/user-dashboard" element={<UserDashboardPage />} />
                 {/* :id is the hotel being booked, read with useParams() in BookHotelPage */}
-                <Route
-                  path="/user-dashboard/book/:id"
-                  element={<BookHotelPage />}
-                />
+
                 <Route
                   path="/user-dashboard/my-bookings"
                   element={<MyBookingsPage />}

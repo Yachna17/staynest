@@ -1,8 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import type { LoginCredentials } from "../../types";
 import { useAuth } from "../../context/AuthContext";
-import { getHomePath } from "../../utils/getHomePath";
+
 import { useMutation } from "@tanstack/react-query";
 import { loginRequest } from "../../api/auth";
 
@@ -16,16 +16,14 @@ export default function LoginForm() {
   const { errors } = formState;
 
   const { login } = useAuth();
-  const navigate = useNavigate();
+  const location = useLocation();
 
   // useMutation is for requests that change data (login, register, add, edit, delete).
   // onSuccess runs only when the request succeeds.
   const loginMutation = useMutation({
     mutationFn: loginRequest,
     onSuccess: (data) => {
-      // save the user + token in the context / localStorage, then open the dashboard
-      login(data.user, data.accessToken);
-      navigate(getHomePath(data.user.role));
+      login(data.user, data.accessToken); // guard redirects after this
     },
   });
 
@@ -115,6 +113,7 @@ export default function LoginForm() {
             No account?{" "}
             <Link
               to="/register"
+              state={location.state}
               className="font-medium text-black hover:underline"
             >
               Register

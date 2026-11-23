@@ -1,6 +1,7 @@
 // Intro section on the landing page: heading, short text and one button.
 
 import { Link } from "react-router-dom";
+import SearchBar from "./search/SearchBar";
 
 // Text sizes grow with the screen (text-4xl on mobile up to text-8xl on large screens).
 export default function Hero() {
@@ -28,6 +29,7 @@ export default function Hero() {
           Add Hotel
         </Link>
       </div>
+      <SearchBar />
     </section>
   );
 }

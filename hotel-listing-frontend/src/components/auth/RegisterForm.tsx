@@ -1,10 +1,9 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { RegisterCredentials } from "../../types";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { registerRequest } from "../../api/auth";
 import { useAuth } from "../../context/AuthContext";
-import { getHomePath } from "../../utils/getHomePath";
 
 export default function RegisterForm() {
   // getValues lets us read another field's current value (used to compare the passwords)
@@ -22,14 +21,13 @@ export default function RegisterForm() {
   const { errors } = formState;
 
   const { login } = useAuth();
-  const navigate = useNavigate();
+  const location = useLocation();
 
   // After a successful registration the API returns a token, so we log the user in directly
   const registerMutation = useMutation({
     mutationFn: registerRequest,
     onSuccess: (data) => {
-      login(data.user, data.accessToken);
-      navigate(getHomePath(data.user.role));
+      login(data.user, data.accessToken); // guard redirects after this
     },
   });
 
@@ -192,6 +190,7 @@ export default function RegisterForm() {
             Already have an account?{" "}
             <Link
               to="/login"
+              state={location.state}
               className="font-medium text-black hover:underline"
             >
               Log in

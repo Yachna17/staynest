@@ -7,12 +7,59 @@ import type { Hotel, HotelFormValues } from "../types";
 // Every file goes under the same "images" key.
 function buildHotelFormData(data: HotelFormValues): FormData {
   const form = new FormData();
-  form.append("name", data.name);
-  form.append("city", data.city);
-  form.append("address", data.address);
-  form.append("price", String(data.price));
-  form.append("rooms", String(data.rooms));
-  form.append("description", data.description);
+
+  // Text fields: always sent, so on Edit a cleared field is saved as empty.
+  const textFields = [
+    "name",
+    "description",
+    "propertyType",
+    "address",
+    "city",
+    "state",
+    "country",
+    "zipCode",
+    "currency",
+    "checkIn",
+    "checkOut",
+    "cancellationPolicy",
+    "phone",
+    "email",
+    "website",
+  ] as const;
+  for (const key of textFields) {
+    form.append(key, data[key] ?? "");
+  }
+
+  // Number fields: an empty optional input gives NaN, so those are skipped
+  // (the server would otherwise store an empty string where a number is expected).
+  const numberFields = [
+    "price",
+    "rooms",
+    "stars",
+    "latitude",
+    "longitude",
+    "discount",
+    "maxGuests",
+    "bedrooms",
+    "bathrooms",
+    "rating",
+    "reviewsCount",
+  ] as const;
+  for (const key of numberFields) {
+    const value = data[key];
+    if (typeof value === "number" && !Number.isNaN(value)) {
+      form.append(key, String(value));
+    }
+  }
+
+  // Booleans go as "true" / "false"; the server turns them back into booleans.
+  form.append("available", String(Boolean(data.available)));
+  form.append("featured", String(Boolean(data.featured)));
+
+  // Arrays go as JSON. An empty array "[]" clears the amenities on Edit.
+  // (RHF can return false/undefined instead of [] when nothing is checked.)
+  const amenities = Array.isArray(data.amenities) ? data.amenities : [];
+  form.append("amenities", JSON.stringify(amenities));
 
   // On Edit with no new files nothing is appended under "images",
   // so the server keeps the old images (an empty value would delete them all).
@@ -25,17 +72,19 @@ function buildHotelFormData(data: HotelFormValues): FormData {
 }
 
 // GET /hotels -> every hotel (landing page)
-export const getHotels = async (): Promise<Hotel[]> => {
-  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/hotels`);
+export const getHotels = async (q = ""): Promise<Hotel[]> => {
+  const qs = new URLSearchParams();
+  if (q) qs.set("q", q);
+  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/hotels?${qs}`);
   if (!res.ok) throw new Error(`Failed to fetch hotels (status ${res.status})`);
   return res.json();
 };
 
 // GET /hotels?userId=3 -> only the hotels of one user (dashboard)
-export const getHotelsByUser = async (id: number): Promise<Hotel[]> => {
-  const res = await fetch(
-    `${import.meta.env.VITE_API_BASE_URL}/hotels?userId=${id}`,
-  );
+export const getHotelsByUser = async (id: number, q = ""): Promise<Hotel[]> => {
+  const qs = new URLSearchParams({ userId: String(id) });
+  if (q) qs.set("q", q);
+  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/hotels?${qs}`);
   if (!res.ok) throw new Error(`Failed to fetch hotels (status ${res.status})`);
   return res.json();
 };

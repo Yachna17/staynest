@@ -22,7 +22,7 @@ export default function ManagerBookingCard({
   const {
     name,
     email,
-    contactInfo,
+    // contactInfo,
     hotelName,
     checkIn,
     checkOut,
@@ -39,7 +39,7 @@ export default function ManagerBookingCard({
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{name}</p>
           <p className="truncate text-sm text-neutral-300">{email}</p>
-          <p className="truncate text-sm text-neutral-300">{contactInfo}</p>
+          {/* <p className="truncate text-sm text-neutral-300">{contactInfo}</p> */}
           <p className="text-sm text-neutral-300">{hotelName}</p>
           <p className="text-sm text-neutral-300">
             {formatDay(checkIn)} to {formatDay(checkOut)}
@@ -53,7 +53,7 @@ export default function ManagerBookingCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">${totalPrice.toLocaleString()}</span>
+          <span className="font-semibold">₹{totalPrice.toLocaleString()}</span>
 
           {/* ml-auto pushes this group to the right */}
           <div className="ml-auto flex items-center gap-2">

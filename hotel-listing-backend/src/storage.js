@@ -1,58 +1,79 @@
-// Storage layer — no database.
-// Data is kept in data/db.json and images in uploads/ (both inside the project folder).
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+// Image storage: files are saved in uploads/ (inside the project folder).
+// Data lives in PostgreSQL, see src/db.js.
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
 
-const ROOT = path.join(__dirname, '..');
-const DB_FILE = path.join(ROOT, 'data', 'db.json');
-const UPLOAD_DIR = path.join(ROOT, 'uploads');
+const ROOT = path.join(__dirname, "..");
+const UPLOAD_DIR = path.join(ROOT, "uploads");
 
-const EMPTY_DB = { users: [], hotels: [] };
+const TYPES = [
+  { ext: ".jpg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  {
+    ext: ".png",
+    test: (b) =>
+      b
+        .subarray(0, 8)
+        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  },
+  {
+    ext: ".webp",
+    test: (b) =>
+      b.toString("ascii", 0, 4) === "RIFF" &&
+      b.toString("ascii", 8, 12) === "WEBP",
+  },
+  {
+    ext: ".avif",
+    test: (b) =>
+      b.toString("ascii", 4, 8) === "ftyp" &&
+      ["avif", "avis"].includes(b.toString("ascii", 8, 12)),
+  },
+];
 
-// ---------- data ----------
-
-function read() {
-  if (!fs.existsSync(DB_FILE)) return structuredClone(EMPTY_DB);
-  return { ...EMPTY_DB, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) };
+// Returns ".jpg" / ".png" / ... based on the actual bytes, or null
+function detectExt(buffer) {
+  if (!buffer || buffer.length < 12) return null;
+  return TYPES.find((t) => t.test(buffer))?.ext ?? null;
 }
 
-function write(db) {
-  fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-}
+// Validate ALL files first, then write. A bad 3rd file won't leave 2 orphans on disk.
+async function saveImages(files = []) {
+  const checked = files.map((file) => {
+    const ext = detectExt(file.buffer);
+    if (!ext) {
+      throw Object.assign(
+        new Error(
+          `${file.originalname} is not a valid JPG, PNG, WebP or AVIF image`,
+        ),
+        { status: 400 },
+      );
+    }
+    return { file, ext };
+  });
 
-// Serialize writes so two requests can't overwrite each other's changes.
-let queue = Promise.resolve();
-
-/** Read-modify-write. `fn(db)` mutates db and returns a result. */
-function update(fn) {
-  const run = async () => {
-    const db = read();
-    const result = await fn(db);
-    write(db);
-    return result;
-  };
-  const p = queue.then(run, run);
-  queue = p.catch(() => {});
-  return p;
-}
-
-// ---------- images ----------
-
-async function saveImage(file, baseUrl) {
-  const ext = (path.extname(file.originalname) || '.jpg').toLowerCase();
-  const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-  fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
-  return `${baseUrl}/uploads/${name}`;
+  const urls = [];
+  for (const { file, ext } of checked) {
+    // extension comes from the detected type, never from originalname
+    const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+    fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
+    urls.push(`/uploads/${name}`);
+  }
+  return urls;
 }
 
 async function deleteImages(urls = []) {
-  for (const u of urls.filter(Boolean)) {
-    const m = u.match(/\/uploads\/([^/?#]+)$/);
-    if (m) fs.rmSync(path.join(UPLOAD_DIR, m[1]), { force: true });
+  for (const value of urls.filter(Boolean)) {
+    try {
+      const pathname = new URL(value, "http://localhost").pathname;
+      const match = pathname.match(/^\/uploads\/([^/]+)$/);
+      if (match) {
+        fs.rmSync(path.join(UPLOAD_DIR, match[1]), { force: true });
+      }
+    } catch (err) {
+      console.error("Could not delete image:", err.message);
+    }
   }
 }
 
-module.exports = { read: async () => read(), update, saveImage, deleteImages, UPLOAD_DIR };
+module.exports = { saveImages, deleteImages, UPLOAD_DIR };
