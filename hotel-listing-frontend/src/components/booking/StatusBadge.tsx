@@ -4,33 +4,43 @@ interface StatusBadgeProps {
   status: BookingStatus;
 }
 
-// colours and label for each status tag
-const STATUS: Record<BookingStatus, { label: string; style: string }> = {
+// soft pastel pill for each status: light fill, darker text, a thin ring and a small dot
+const STATUS: Record<
+  BookingStatus,
+  { label: string; style: string; dot: string }
+> = {
   confirmed: {
     label: "Confirmed",
-    style: "border-green-500/40 bg-green-500/10 text-green-400",
+    style: "bg-green-50 text-green-700 ring-green-600/20",
+    dot: "bg-green-500",
   },
   pending: {
     label: "Pending",
-    style: "border-amber-500/40 bg-amber-500/10 text-amber-400",
+    style: "bg-amber-50 text-amber-700 ring-amber-600/20",
+    dot: "bg-amber-500",
   },
   rejected: {
     label: "Rejected",
-    style: "border-red-500/40 bg-red-500/10 text-red-400",
+    style: "bg-red-50 text-red-700 ring-red-600/20",
+    dot: "bg-red-500",
   },
   cancelled: {
     label: "Cancelled",
-    style: "border-neutral-500/40 bg-neutral-500/10 text-neutral-400",
+    style: "bg-neutral-100 text-neutral-600 ring-neutral-500/20",
+    dot: "bg-neutral-400",
   },
 };
 
 // The coloured status tag, used on both booking cards.
 export default function StatusBadge({ status }: StatusBadgeProps) {
+  const { label, style, dot } = STATUS[status];
+
   return (
     <span
-      className={`rounded-full border px-3 py-1 text-sm font-medium ${STATUS[status].style}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${style}`}
     >
-      {STATUS[status].label}
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      {label}
     </span>
   );
 }

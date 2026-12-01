@@ -23,3 +23,24 @@ export const addDays = (iso: string, n: number) => {
   d.setDate(d.getDate() + n);
   return toISO(d);
 };
+
+// Shortens a stay to the least text that is still clear:
+//   same month  -> "16 – 19 Nov 2026"
+//   same year   -> "28 Nov – 2 Dec 2026"
+//   other years -> "28 Dec 2026 – 2 Jan 2027"
+export const formatRange = (checkIn: string, checkOut: string) => {
+  const start = new Date(`${checkIn}T00:00:00`); // local midnight, avoids UTC shifts
+  const end = new Date(`${checkOut}T00:00:00`);
+
+  const day = (d: Date) => d.getDate();
+  const month = (d: Date) => d.toLocaleDateString("en-GB", { month: "short" });
+  const year = (d: Date) => d.getFullYear();
+
+  if (year(start) !== year(end)) {
+    return `${day(start)} ${month(start)} ${year(start)} – ${day(end)} ${month(end)} ${year(end)}`;
+  }
+  if (month(start) !== month(end)) {
+    return `${day(start)} ${month(start)} – ${day(end)} ${month(end)} ${year(end)}`;
+  }
+  return `${day(start)} – ${day(end)} ${month(end)} ${year(end)}`;
+};
