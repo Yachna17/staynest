@@ -5,7 +5,7 @@ import { createBooking } from "../../api/bookings";
 import { useAuth } from "../../context/AuthContext";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import { addDays, formatDay, getNights, toISO } from "../../utils/bookingDates";
-import type { Hotel } from "../../types";
+import type { Hotel } from "../../types/Hotel";
 import { getDiscountedPrice } from "../../utils/pricing";
 
 export default function ReserveCard({ hotel }: { hotel: Hotel }) {

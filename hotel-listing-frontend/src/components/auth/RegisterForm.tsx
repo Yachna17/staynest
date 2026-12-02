@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import type { RegisterCredentials } from "../../types";
+import type { RegisterCredentials } from "../../types/RegisterCredentials";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { registerRequest } from "../../api/auth";

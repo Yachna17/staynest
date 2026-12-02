@@ -1,8 +1,6 @@
-import type {
-  LoginCredentials,
-  AuthResponse,
-  RegisterCredentials,
-} from "../types";
+import type { LoginCredentials } from "../types/LoginCredentials";
+import type { AuthResponse } from "../types/AuthResponse";
+import type { RegisterCredentials } from "../types/RegisterCredentials";
 
 // These are plain fetch functions. React Query's useMutation calls them from the forms.
 // If the server answers with an error, we throw, so React Query puts it in mutation.error.

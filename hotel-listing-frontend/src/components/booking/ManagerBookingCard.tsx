@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Users } from "lucide-react";
-import type { Booking, Hotel } from "../../types";
+import type { Booking } from "../../types/Booking";
+import type { Hotel } from "../../types/Hotel";
 import { formatRange, getNights } from "../../utils/bookingDates";
 import { getHotelPlace } from "../../utils/hotelPlace";
 import StatusBadge from "./StatusBadge";

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getHotelById, updateHotel } from "../api/hotels";
 import HotelForm from "../components/hotel/HotelForm";
 import { useAuth } from "../context/AuthContext";
-import type { HotelFormValues } from "../types";
+import type { HotelFormValues } from "../types/HotelFormValues";
 
 // /dashboard/edit/:id - private page
 export default function EditHotelPage() {

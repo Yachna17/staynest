@@ -11,7 +11,7 @@ import {
   BOOKING_TABS,
   type BookingTab,
 } from "../utils/bookingTabs";
-import type { Booking } from "../types";
+import type { Booking } from "../types/Booking";
 import ManagerBookingCard from "../components/booking/ManagerBookingCard";
 import BookingTabs from "../components/booking/BookingTabs";
 import BookingSkeleton from "../components/booking/BookingSkeleton";

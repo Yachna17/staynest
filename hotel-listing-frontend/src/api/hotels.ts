@@ -1,4 +1,5 @@
-import type { Hotel, HotelFormValues } from "../types";
+import type { Hotel } from "../types/Hotel";
+import type { HotelFormValues } from "../types/HotelFormValues";
 
 // All hotel API calls. Reads are used with useQuery, changes with useMutation.
 // Protected requests (add, edit, delete) send the JWT token in the Authorization header.

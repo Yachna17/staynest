@@ -1,4 +1,4 @@
-import type { BookingStatus } from "../../types";
+import type { BookingStatus } from "../../types/BookingStatus";
 
 interface StatusBadgeProps {
   status: BookingStatus;

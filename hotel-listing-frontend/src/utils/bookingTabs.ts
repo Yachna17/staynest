@@ -1,4 +1,4 @@
-import type { Booking } from "../types";
+import type { Booking } from "../types/Booking";
 
 // Filter tabs shared by the traveler and manager booking pages.
 // "closed" groups the two dead-end statuses (cancelled by the traveler, rejected by the manager).

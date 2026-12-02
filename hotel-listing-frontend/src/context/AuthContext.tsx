@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { User } from "../types";
+import type { User } from "../types/User";
 
 // What every component can read from the context
 interface AuthContextType {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Star, Phone, Mail, Globe, MapPin } from "lucide-react";
-import type { Hotel } from "../../types";
+import type { Hotel } from "../../types/Hotel";
 
 // One row: icon on the left, bold title and grey text on the right.
 function InfoRow({

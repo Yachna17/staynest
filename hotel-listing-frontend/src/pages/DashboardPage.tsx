@@ -15,7 +15,7 @@ import {
 } from "react-router-dom";
 import HotelCard from "../components/hotel/HotelCard";
 
-import type { Hotel } from "../types";
+import type { Hotel } from "../types/Hotel";
 
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 

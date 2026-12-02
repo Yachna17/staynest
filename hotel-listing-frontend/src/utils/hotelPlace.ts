@@ -1,4 +1,4 @@
-import type { Hotel } from "../types";
+import type { Hotel } from "../types/Hotel";
 
 // The booking row has no location, so it is read from the hotel list.
 // Short form for travelers: "Goa, Goa". Long form for managers: "12 Beach Road, Calangute, Goa".

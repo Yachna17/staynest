@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import type { LoginCredentials } from "../../types";
+
+import type { LoginCredentials } from "../../types/LoginCredentials";
 import { useAuth } from "../../context/AuthContext";
 
 import { useMutation } from "@tanstack/react-query";

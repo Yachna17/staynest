@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getHomePath } from "../utils/getHomePath";
-import type { Role } from "../types";
+import type { Role } from "../types/Role";
 
 interface ProtectedRoutesProps {
   // the only role that may open the pages inside this guard

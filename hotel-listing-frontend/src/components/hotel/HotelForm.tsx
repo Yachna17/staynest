@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
-import type { HotelFormValues, Hotel } from "../../types";
+import type { HotelFormValues } from "../../types/HotelFormValues";
+import type { Hotel } from "../../types/Hotel";
 
 interface HotelFormProps {
   // passed only on the Edit page, to pre-fill the form

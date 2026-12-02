@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import HotelForm from "../components/hotel/HotelForm";
 import { useAuth } from "../context/AuthContext";
 import { createHotel } from "../api/hotels";
-import type { HotelFormValues } from "../types";
+import type { HotelFormValues } from "../types/HotelFormValues";
 import { useNavigate } from "react-router-dom";
 
 // /dashboard/add - private page (protected in App.tsx)

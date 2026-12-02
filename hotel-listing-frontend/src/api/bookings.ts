@@ -1,4 +1,6 @@
-import type { Booking, BookingFormValues, BookingStatus } from "../types";
+import type { Booking } from "../types/Booking";
+import type { BookingFormValues } from "../types/BookingFormValues";
+import type { BookingStatus } from "../types/BookingStatus";
 
 // All booking API calls. Every request sends the JWT token, and the token tells the
 // server who is asking (a traveler or a manager).
