@@ -59,11 +59,7 @@ export default function ReserveCard({ hotel }: { hotel: Hotel }) {
   // The API needs contactInfo, so the account email is used.
   const bookingMutation = useMutation({
     mutationFn: () =>
-      createBooking(
-        { contactInfo: user!.email, checkIn, checkOut, guests },
-        hotel.id,
-        token!,
-      ),
+      createBooking({ checkIn, checkOut, guests }, hotel.id, token!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
       setConfirmOpen(false);

@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, MapPin, Phone, Users } from "lucide-react";
 import type { Booking } from "../../types/Booking";
 import type { Hotel } from "../../types/Hotel";
 import { formatRange, getNights } from "../../utils/bookingDates";
@@ -58,9 +58,14 @@ export default function ManagerBookingCard({
         <div className="min-w-0">
           <p className="truncate font-semibold">{name}</p>
           <p className="truncate text-sm text-neutral-500">{email}</p>
-          {/* contactInfo is the account email for now, so it is only shown when it is different */}
-          {contactInfo && contactInfo !== email && (
-            <p className="truncate text-sm text-neutral-500">{contactInfo}</p>
+          {contactInfo && (
+            <a
+              href={`tel:${contactInfo}`}
+              className="flex items-center gap-1 truncate text-sm text-neutral-500 hover:underline"
+            >
+              <Phone className="h-3.5 w-3.5 shrink-0" />
+              {contactInfo}
+            </a>
           )}
         </div>
       </div>

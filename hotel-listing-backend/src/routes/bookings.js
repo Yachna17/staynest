@@ -98,6 +98,9 @@ function isValidDate(dateString) {
   );
 }
 
+const OVERLAP_MESSAGE =
+  "You already have a booking request for overlapping dates at this hotel";
+
 // POST /bookings — traveler only: request a stay, it starts as "pending"
 router.post(
   "/",
@@ -105,19 +108,13 @@ router.post(
   requireRole("traveler"),
   async (req, res, next) => {
     try {
-      const { hotelId, contactInfo, checkIn, checkOut, guests } =
-        req.body || {};
-      if (!hotelId || !contactInfo || !checkIn || !checkOut || !guests) {
+      const { hotelId, checkIn, checkOut, guests } = req.body || {};
+      if (!hotelId || !checkIn || !checkOut || !guests) {
         return res.status(400).json({
-          message:
-            "hotelId, contactInfo, checkIn, checkOut, guests are required",
+          message: "hotelId, checkIn, checkOut, guests are required",
         });
       }
-      if (typeof contactInfo !== "string" || contactInfo.trim() === "") {
-        return res.status(400).json({
-          message: "Contact information is required",
-        });
-      }
+
       if (!isValidDate(checkIn) || !isValidDate(checkOut)) {
         return res.status(400).json({
           message:
@@ -149,6 +146,7 @@ router.post(
       const nights = Math.round(
         (new Date(checkOut) - new Date(checkIn)) / 86_400_000,
       );
+
       const hotelId_ = Number.isInteger(Number(hotelId)) ? Number(hotelId) : 0;
 
       // Everything runs in ONE transaction so the availability check and the
@@ -171,7 +169,24 @@ router.post(
             message: "This hotel is not accepting bookings right now",
           };
 
-        // Count bookings that overlap the requested dates.
+        // This traveler can't hold two active bookings with overlapping dates
+        // at the same hotel. It has to run here, after `hotel` is loaded.
+        // Equal dates are fine: checking out on the 12th and in on the 12th doesn't overlap.
+        const ownOverlap = await client.query(
+          `SELECT 1 FROM bookings
+           WHERE traveler_id = $1
+             AND hotel_id = $2
+             AND status IN ('pending', 'confirmed')
+             AND check_in < $4
+             AND check_out > $3
+           LIMIT 1`,
+          [req.userId, hotel.id, checkIn, checkOut],
+        );
+        if (ownOverlap.rowCount > 0) {
+          return { status: 409, message: OVERLAP_MESSAGE };
+        }
+
+        // Count bookings (by anyone) that overlap the requested dates.
         // Two ranges overlap when each starts before the other ends.
         // Using < and > (not <= / >=) lets someone check in on the day another guest checks out.
         const overlap = await client.query(
@@ -191,18 +206,23 @@ router.post(
         }
 
         const userResult = await client.query(
-          "SELECT name, email FROM users WHERE id = $1",
+          "SELECT name, email, phone FROM users WHERE id = $1",
           [req.userId],
         );
         const user = userResult.rows[0];
         if (!user) return { status: 401, message: "User not found" };
+        if (!user.phone)
+          return {
+            status: 400,
+            message: "Add a phone number to your account before booking",
+          };
 
         // price is calculated here, from the database, never from the client
         const nightly = discountedPrice(hotel.price, hotel.discount);
 
         const inserted = await client.query(
           `INSERT INTO bookings
-             (hotel_id, traveler_id, manager_id, name, email, contact_info,
+             (hotel_id, traveler_id, manager_id, name, email,phone
               hotel_name, hotel_image, check_in, check_out, guests, total_price)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
            RETURNING *`,
@@ -212,7 +232,7 @@ router.post(
             hotel.user_id,
             user.name,
             user.email,
-            contactInfo.trim(),
+            user.phone,
             hotel.name,
             toStoredImagePath(hotel.images?.[0] ?? null),
             checkIn,
@@ -229,6 +249,11 @@ router.post(
 
       res.status(201).json(serializeBooking(req, toBooking(result.booking)));
     } catch (err) {
+      // 23P01 = exclusion_violation (the bookings_no_overlap constraint).
+      // withTransaction already rolled back, so just send a clean 409.
+      if (err.code === "23P01") {
+        return res.status(409).json({ message: OVERLAP_MESSAGE });
+      }
       next(err);
     }
   },

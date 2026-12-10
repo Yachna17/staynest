@@ -35,10 +35,10 @@ export default function HotelInfo({ hotel }: { hotel: Hotel }) {
     stars,
     rating,
     reviewsCount,
-    phone,
     email,
     website,
     managerName,
+    managerPhone,
     maxGuests = 2,
     bedrooms = 1,
     bathrooms = 1,
@@ -111,9 +111,11 @@ export default function HotelInfo({ hotel }: { hotel: Hotel }) {
             {fullAddress}
           </InfoRow>
         )}
-        {phone && (
-          <InfoRow icon={<Phone className="h-5 w-5" />} title="Phone">
-            <a>{phone}</a>
+        {managerPhone && (
+          <InfoRow icon={<Phone className="h-5 w-5" />} title="Host phone">
+            <a href={`tel:${managerPhone}`} className="hover:underline">
+              {managerPhone}
+            </a>
           </InfoRow>
         )}
         {email && (

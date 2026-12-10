@@ -6,5 +6,6 @@ export interface RegisterCredentials {
   email: string;
   role: Role;
   password: string;
+  phone: string;
   confirmPassword: string;
 }

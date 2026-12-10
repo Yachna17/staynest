@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import HotelGrid from "../components/hotel/HotelGrid";
+import SearchBar from "../components/search/SearchBar";
 
 // /user-dashboard - private page for travelers: all hotels, and a link to their bookings
 export default function UserDashboardPage() {
@@ -14,7 +15,14 @@ export default function UserDashboardPage() {
           My Bookings
         </Link>
       </section>
-      <HotelGrid />
+      {/* same search bar as the landing page */}
+      <div className="px-4 pb-8 sm:px-10">
+        <SearchBar />
+      </div>
+      {/* SearchBar scrolls to id="hotels" after a search */}
+      <div id="hotels" className="scroll-mt-20">
+        <HotelGrid />
+      </div>
     </div>
   );
 }

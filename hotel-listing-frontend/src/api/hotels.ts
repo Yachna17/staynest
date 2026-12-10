@@ -6,7 +6,10 @@ import type { HotelFormValues } from "../types/HotelFormValues";
 
 // The API takes multipart/form-data so images can be uploaded.
 // Every file goes under the same "images" key.
-function buildHotelFormData(data: HotelFormValues): FormData {
+function buildHotelFormData(
+  data: HotelFormValues,
+  { clearEmpty = false } = {},
+): FormData {
   const form = new FormData();
 
   // Text fields: always sent, so on Edit a cleared field is saved as empty.
@@ -50,6 +53,8 @@ function buildHotelFormData(data: HotelFormValues): FormData {
     const value = data[key];
     if (typeof value === "number" && !Number.isNaN(value)) {
       form.append(key, String(value));
+    } else if (clearEmpty) {
+      form.append(key, ""); // server stores NULL
     }
   }
 
@@ -135,7 +140,7 @@ export const updateHotel = async (
   const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/hotels/${id}`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${token}` },
-    body: buildHotelFormData(data),
+    body: buildHotelFormData(data, { clearEmpty: true }),
   });
   if (!res.ok) throw new Error(`Failed to update hotel (status ${res.status})`);
   return res.json();

@@ -4,6 +4,7 @@ const storage = require("../storage");
 const db = require("../db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { buildHotelQuery, toHotel, pickFields } = require("../hotelQuery");
+const { validateHotel } = require("../hotelValidation");
 
 const router = express.Router();
 
@@ -72,11 +73,12 @@ function parseBody(body = {}) {
   const out = {};
   for (const [k, v] of Object.entries(body)) {
     const key = k.replace(/\[\]$/, "");
-    out[key] = TEXT_FIELDS.has(key)
-      ? typeof v === "number"
-        ? String(v)
-        : v
-      : coerce(v);
+    if (TEXT_FIELDS.has(key)) {
+      out[key] = typeof v === "number" ? String(v) : v;
+    } else {
+      const value = coerce(v);
+      out[key] = value === "" ? null : value; // "" on a number field = clear it
+    }
   }
   return out;
 }
@@ -199,7 +201,7 @@ router.get("/:id", async (req, res, next) => {
       return res.status(404).json({ message: "Hotel not found" });
 
     const result = await db.query(
-      `SELECT h.*, u.name AS manager_name
+      `SELECT h.*, u.name AS manager_name, u.phone AS manager_phone
        FROM hotels h
        LEFT JOIN users u ON u.id = h.user_id
        WHERE h.id = $1`,
@@ -211,6 +213,7 @@ router.get("/:id", async (req, res, next) => {
     res.json({
       ...serializeHotel(req, toHotel(row)),
       managerName: row.manager_name ?? null,
+      managerPhone: row.manager_phone ?? null,
     });
   } catch (err) {
     next(err);
@@ -238,9 +241,7 @@ router.post(
           .status(403)
           .json({ message: "userId must match the logged-in user" });
       }
-      if (!body.name || !String(body.name).trim()) {
-        return res.status(400).json({ message: "name is required" });
-      }
+      validateHotel(body);
 
       // validate the fields first, so nothing is saved to disk if the body is bad
       const fields = pickFields(body);
@@ -287,6 +288,7 @@ async function editHotel(req, res, next) {
     }
 
     const body = parseBody(req.body);
+    validateHotel(body, { partial: true });
     const fields = pickFields(body); // validate before touching any files
 
     const keepGiven = body.images !== undefined || body.image !== undefined;

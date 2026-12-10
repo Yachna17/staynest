@@ -32,6 +32,7 @@ export const loginRequest = async ({
 export const registerRequest = async ({
   name,
   email,
+  phone,
   role,
   password,
 }: RegisterCredentials): Promise<AuthResponse> => {
@@ -41,7 +42,7 @@ export const registerRequest = async ({
       "Content-Type": "application/json",
     },
     // confirmPassword is not sent, the API does not need it
-    body: JSON.stringify({ name, email, password, role }),
+    body: JSON.stringify({ name, email, phone, password, role }),
   });
 
   if (!res.ok) {

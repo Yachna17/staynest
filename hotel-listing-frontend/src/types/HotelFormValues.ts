@@ -19,8 +19,8 @@ export interface HotelFormValues {
   discount?: number;
   rooms: number;
   maxGuests?: number;
-  bedrooms?: number;
-  bathrooms?: number;
+  bedrooms: number;
+  bathrooms: number;
 
   amenities: string[];
   checkIn: string;

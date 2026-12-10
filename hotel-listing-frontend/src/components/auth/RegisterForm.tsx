@@ -13,6 +13,7 @@ export default function RegisterForm() {
         name: "",
         email: "",
         role: "traveler",
+        phone: "",
         password: "",
         confirmPassword: "",
       },
@@ -88,6 +89,33 @@ export default function RegisterForm() {
               />
               {errors.email && (
                 <p className="text-sm text-red-600">{errors.email.message}</p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="phone"
+                className="text-sm font-medium text-neutral-700"
+              >
+                Phone number
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                placeholder="9876543210"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base transition focus:border-black focus:outline-none focus:ring-2 focus:ring-black/10"
+                {...register("phone", {
+                  required: {
+                    value: true,
+                    message: "Phone number is required",
+                  },
+                  pattern: {
+                    value: /^\+?[\d\s-]{10,17}$/,
+                    message: "Enter a valid phone number",
+                  },
+                })}
+              />
+              {errors.phone && (
+                <p className="text-sm text-red-600">{errors.phone.message}</p>
               )}
             </div>
 
